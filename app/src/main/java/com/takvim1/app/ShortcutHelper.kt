@@ -7,15 +7,10 @@ import android.content.pm.ShortcutManager
 import android.graphics.drawable.Icon
 import android.net.Uri
 
-/**
- * Ana ekrana normal uygulama simgesi gibi görünen kısayol ekler.
- * Altındaki yazıyı telefonun launcher'ı çizdiği için yazı stili ve boyutu
- * diğer uygulamalarla birebir aynı olur.
- */
 object ShortcutHelper {
     private const val ID = "takvim_day"
 
-    private fun calendarIntent(ctx: Context): Intent {
+    fun calendarIntent(ctx: Context): Intent {
         val main = Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_CALENDAR)
         val ai = try {
             ctx.packageManager.resolveActivity(main, 0)?.activityInfo
@@ -39,7 +34,11 @@ object ShortcutHelper {
             .setShortLabel("Takvim")
             .setLongLabel("Takvim")
             .setIcon(Icon.createWithBitmap(bmp))
-            .setIntent(calendarIntent(ctx))
+            .setIntent(
+                Intent(ctx, TrampolineActivity::class.java)
+                    .setAction(Intent.ACTION_MAIN)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
             .build()
     }
 
@@ -51,7 +50,6 @@ object ShortcutHelper {
         return sm.requestPinShortcut(info(ctx, style), null)
     }
 
-    /** Ekranda kısayol varsa simgesini bugünün gününe göre yeniler. */
     fun updateAll(ctx: Context) {
         try {
             val sm = ctx.getSystemService(ShortcutManager::class.java) ?: return
